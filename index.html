@@ -117,6 +117,13 @@
                 <input type="file" id="fileLocation" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoSelect(this, 'previewLocation', 'labelLocation')">
             </div>
 
+            <label style="font-size:12px; font-weight:bold; color:#495057;">3. Delivered Items Photo</label>
+            <div class="photo-box" onclick="document.getElementById('fileItems').click()">
+                <div id="labelItems">📦 Tap to capture Delivered Items</div>
+                <img id="previewItems" class="photo-preview">
+                <input type="file" id="fileItems" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoSelect(this, 'previewItems', 'labelItems')">
+            </div>
+
             <button type="button" id="btnCaptureGPS" class="btn-gps-yellow" onclick="captureManualGPS()">📍 Tap to Capture Location</button>
 
             <button id="btnSubmitDelivery" class="btn-primary" onclick="submitCompletedTask()">🚀 Submit Challan & Proof</button>
@@ -229,6 +236,7 @@
 
         resetPhotoInput('fileChallan', 'previewChallan', 'labelChallan', '📷 Tap to capture Signed Challan');
         resetPhotoInput('fileLocation', 'previewLocation', 'labelLocation', '📸 Tap to capture Location / Site');
+        resetPhotoInput('fileItems', 'previewItems', 'labelItems', '📦 Tap to capture Delivered Items');
 
         const container = document.getElementById("execItemsContainer");
         container.innerHTML = "";
@@ -341,6 +349,7 @@
         const challanNo = document.getElementById("execChallanNo").value.trim();
         const challanFile = document.getElementById("fileChallan").files[0];
         const locationFile = document.getElementById("fileLocation").files[0];
+        const itemsFile = document.getElementById("fileItems").files[0];
 
         if (!challanNo) { alert("Please enter the physical Challan No."); return; }
 
@@ -360,6 +369,7 @@
 
         if (!challanFile) { alert("Please take the physical Challan Photo."); return; }
         if (!locationFile) { alert("Please take the Delivery Location Photo."); return; }
+        if (!itemsFile) { alert("Please take the Delivered Items Photo."); return; }
         
         if (manualLat === null || manualLon === null) {
             alert("⚠️ Please tap the Yellow button to capture your location before submitting.");
@@ -373,6 +383,7 @@
         try {
             const compressedChallan = await compressImage(challanFile);
             const compressedLocation = await compressImage(locationFile);
+            const compressedItems = await compressImage(itemsFile);
 
             const payload = {
                 action: "submit",
@@ -383,6 +394,7 @@
                 gps_lon: manualLon,
                 challan_b64: compressedChallan,
                 location_b64: compressedLocation,
+                items_b64: compressedItems,
                 items_delivered: deliveredItemsList.join(", "),
                 challan_no: challanNo,
                 is_fully_completed: isFullyCompleted
